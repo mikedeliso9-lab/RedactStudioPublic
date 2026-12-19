@@ -1,0 +1,5 @@
+{
+  "_note": "Old pyright errors per file (basic mode). The gate fails only when a file gets MORE errors than listed here. Fix errors, then run tools\\pyright_gate.py --update to lower the numbers. Never raise a number without --force and a reason.",
+  "files": {},
+  "total": 0
+}

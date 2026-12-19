@@ -1,0 +1,20 @@
+# Exact versions (install into .venv:  python -m venv .venv  then  .venv\Scripts\python -m pip install -r requirements.txt)
+# The same file on Windows and macOS: every package below has a wheel for Windows x64 and for macOS 14 or later on
+# Apple silicon (arm64); tools\mac_wheels.py checks it. macOS:  python3 -m venv .venv  then
+# .venv/bin/python -m pip install -r requirements.txt   (docs/BUILDING-MAC.md). A package for one system only gets a marker, as in
+# requirements-build.txt:  name==1.2.3; sys_platform == "win32"
+PySide6-Essentials==6.11.3
+opencv-python==5.0.0.93
+numpy==2.5.4
+pillow==13.0.0
+# Projects and recovery files: AES-256-GCM (engine/vault.py); cffi and pycparser are what it needs
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12
+# Sound while playing (studio/playback.py): output only, imported when playback starts. MIT; bundles PortAudio
+# (MIT-style licence). Wheels for Windows x64 and macOS universal2.
+sounddevice==0.5.6
+# HEIC / HEIF photos (engine/photo_io.py): DECODE ONLY. BSD-3 (pi-heif) with libheif 1.23 and libde265 1.1 (LGPL-3,
+# separate replaceable DLLs) and the MinGW runtime (GCC runtime library exception). Chosen over pillow-heif, whose
+# wheels bundle the x265 encoder (GPL). Wheels for Windows x64 and macOS arm64 (tools\mac_wheels.py).
+pi-heif==1.4.0

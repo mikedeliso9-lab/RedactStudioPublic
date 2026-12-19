@@ -1,0 +1,238 @@
+{
+  "_note": "One entry per sample file. faces = how many real faces are in it. For videos, faces = max faces visible in any single frame. tolerance = how many the detector may be off by.",
+  "default_tolerance": 0,
+  "samples": [
+    {
+      "file": "a.mp4",
+      "type": "video",
+      "faces": 25,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "b.mp4",
+      "type": "video",
+      "faces": 28,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "c.mp4",
+      "type": "video",
+      "faces": 10,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "crowd_2min.mp4",
+      "type": "video",
+      "faces": 25,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "demo_people.mp4",
+      "type": "video",
+      "faces": 7,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "f_11.5.png",
+      "type": "photo",
+      "faces": 2,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "f_15.png",
+      "type": "photo",
+      "faces": 3,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "f_17.5.png",
+      "type": "photo",
+      "faces": 2,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "f_3.png",
+      "type": "photo",
+      "faces": 1,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "f_9.png",
+      "type": "photo",
+      "faces": 3,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_2min.mp4",
+      "type": "video",
+      "faces": 2,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_4k.mp4",
+      "type": "video",
+      "faces": 0,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_60fps.mp4",
+      "type": "video",
+      "faces": 1,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_bframes.mp4",
+      "type": "video",
+      "faces": 1,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_hevc.mp4",
+      "type": "video",
+      "faces": 1,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_joined.mp4",
+      "type": "video",
+      "faces": 0,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_land.mp4",
+      "type": "video",
+      "faces": 0,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_long.mp4",
+      "type": "video",
+      "faces": 2,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_port.mp4",
+      "type": "video",
+      "faces": 0,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "syn_rotated.mp4",
+      "type": "video",
+      "faces": 0,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "test_long.mp4",
+      "type": "video",
+      "faces": 27,
+      "baseline": true,
+      "slow": true,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "test_motion.mp4",
+      "type": "video",
+      "faces": 5,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "test_nosound.mp4",
+      "type": "video",
+      "faces": 25,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "test_portrait.mp4",
+      "type": "video",
+      "faces": 9,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "test_sideways.mp4",
+      "type": "video",
+      "faces": 24,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "v_mp3.mp4",
+      "type": "video",
+      "faces": 25,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "v_nofaces.mp4",
+      "type": "video",
+      "faces": 1,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "v_nosound.mp4",
+      "type": "video",
+      "faces": 25,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    },
+    {
+      "file": "v_short.mp4",
+      "type": "video",
+      "faces": 15,
+      "baseline": true,
+      "slow": false,
+      "notes": "detector baseline 2026-11-12, not checked by a person"
+    }
+  ]
+}

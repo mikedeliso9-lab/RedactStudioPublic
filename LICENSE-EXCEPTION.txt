@@ -1,0 +1,27 @@
+RedactStudio
+Copyright (C) 2026 The RedactStudio authors
+
+RedactStudio is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version. See the file LICENSE for the full text.
+
+RedactStudio is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+
+ADDITIONAL PERMISSION UNDER GNU GPL VERSION 3 SECTION 7
+
+If you modify this Program, or any covered work, by linking or combining it with the NVIDIA CUDA runtime libraries
+and the NVIDIA cuDNN libraries (or modified versions of those libraries), containing parts covered by the terms of the
+NVIDIA CUDA Toolkit End User License Agreement or the NVIDIA cuDNN Software License Agreement, the licensors of this
+Program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of
+such a combination shall not include the source code for the parts of those NVIDIA libraries used, as those libraries
+are not available in source form.
+
+These NVIDIA libraries are optional (they only make captions faster on NVIDIA graphics cards), are not part of the
+source repository, and are installed separately (requirements-gpu.txt, or the optional installer part "Faster
+captions on NVIDIA graphics"). Their use remains subject to NVIDIA's own licence terms.
+
+This permission covers only the NVIDIA libraries named above. Anyone who modifies RedactStudio may extend this
+exception to their version, but is not obliged to do so; if you do not wish to, delete this exception statement from
+your version.

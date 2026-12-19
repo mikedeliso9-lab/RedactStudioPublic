@@ -1,0 +1,24 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": [
+    "."
+  ],
+  "exclude": [
+    ".venv",
+    "venv",
+    "build",
+    "dist",
+    "ffmpeg-*",
+    "mac-tester",
+    "design-review",
+    "reports",
+    "models",
+    "**/__pycache__"
+  ],
+  "typeCheckingMode": "basic",
+  "extraPaths": [
+    "tools",
+    "tests"
+  ]
+}

@@ -1,0 +1,6 @@
+# Developer tools only (never shipped). Exact versions.
+#   .venv\Scripts\python -m pip install -r requirements-dev.txt
+ruff==0.17.3
+pip-audit==2.10.1
+cyclonedx-bom==7.6.0
+pytest==9.2.0

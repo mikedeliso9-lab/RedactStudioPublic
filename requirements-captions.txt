@@ -1,0 +1,12 @@
+# The captions pack (transcription, sensitive words): exact versions. Development installs them with
+#   .venv\Scripts\python -m pip install -r requirements-captions.txt
+# macOS needs macOS 14 or later: onnxruntime 1.31 has no wheel for older macOS (tools\mac_wheels.py).
+# The speech model is NOT a pip package: models/whisper-medium (CTranslate2 format, MIT) is fetched at a pinned
+# version with checksums by tools/fetch_models.py and shipped by the installer's captions component.
+faster-whisper==1.2.1
+ctranslate2==4.8.4
+tokenizers==0.23.3
+onnxruntime==1.31.1
+huggingface_hub==2.4.0
+spacy==3.8.18
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85

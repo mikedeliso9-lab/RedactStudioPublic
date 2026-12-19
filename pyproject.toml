@@ -1,0 +1,16 @@
+# Project settings. The lint and format rules are in ruff.toml (ruff reads that file first); the type checker
+# settings are in pyrightconfig.json (pyright reads that file first). This file only holds the package name, the
+# Python version and the pytest settings.
+
+[project]
+name = "redactstudio"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# The test files in tests/ are plain scripts (tests/conftest.py runs each one exactly as tools/check.py does) or
+# pytest-style files (test_*.py with test_ functions). Both are collected from tests/ only.
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: a long test (the whole app, or the 200-file JPEG fuzz); deselect with -m \"not slow\"",
+]

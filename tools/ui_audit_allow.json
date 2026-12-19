@@ -1,0 +1,66 @@
+[
+  {
+    "kind": "text-cut-off",
+    "path": "MediaPanel",
+    "regex": "\\.(png|jpe?g|webp|bmp|mp4|mov|mkv|avi|m4v)$",
+    "reason": "MEDIA lists the open files: a long file name is shortened on purpose to keep one line per file; the whole name shows on hover."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "HistoryPanel",
+    "reason": "HISTORY lists every step on one line each; a long step (it can hold a file name) is shortened on purpose; the whole step shows on hover."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "ExportQueueScreen",
+    "regex": "\\.(png|jpe?g|webp|bmp|mp4|mov|mkv|avi|m4v)$",
+    "reason": "Export queue rows and the receipt: a long file name is shortened on purpose (one line per file); the whole name shows on hover."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "RecentTile",
+    "reason": "Recent on Home: tiles of one size; a long saved name is shortened on purpose; the tile's tooltip shows the whole name."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "CaptionsLane",
+    "reason": "Caption blocks on the timeline are as long as the caption lasts; the text is shortened on purpose; the whole caption shows on hover (and in TRANSCRIPT)."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "QQuickListView:fontList",
+    "reason": "The font list shows your caption in each font on one line per font; the sample is shortened on purpose; the whole sample shows on hover (it is your own caption)."
+  },
+  {
+    "kind": "covered",
+    "path": "CaptionsLane",
+    "reason": "Two captions that touch share their boundary: the later caption's start handle (24 x 24) sits over the earlier caption's end handle there. The earlier caption's end is changed by moving or splitting it. Proper shared-edge trimming is a new feature: a question in RUN_LOG.md."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "AnalyzeScreen",
+    "regex": "\\.(png|jpe?g|webp|bmp|mp4|mov|mkv|avi|m4v)$",
+    "reason": "The ANALYZE screen's title is the video's file name, on one line; a long name is shortened on purpose; the whole name shows on hover."
+  },
+  {
+    "kind": "off-screen",
+    "path": "QQuickItem:onPicture",
+    "reason": "Areas, their handles and the caption box are on the picture: zoomed in, the picture is bigger than the canvas and they are cut off at its edge on purpose (pan or zoom out to reach them). They never reach over the rest of the window (the canvas clips them and their clicks)."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "QQuickItem:onPicture",
+    "reason": "Labels that belong to the caption box or an area on the picture move with it: zoomed in, they are cut off at the canvas's edge with it (pan or zoom out)."
+  },
+  {
+    "kind": "covered",
+    "path": "QQuickItem:onPicture",
+    "reason": "The canvas's own controls (PREVIEW, zoom, the face counter) float over the picture on purpose; whatever is under them on the picture is reached by panning or zooming."
+  },
+  {
+    "kind": "text-cut-off",
+    "path": "CanvasView",
+    "regex": "\\.(png|jpe?g|webp|bmp|mp4|mov|mkv|avi|m4v)$",
+    "reason": "The file name over the picture is shortened on purpose so it never covers the zoom controls; the whole name shows on hover (and in MEDIA)."
+  }
+]

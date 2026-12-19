@@ -1,0 +1,73 @@
+# Personal media: never commit (may contain real people)
+input_pic/
+input_vid/
+output_pic/
+output_vid/
+RedactStudio/
+
+# Build output and large downloads
+/build/*
+!/build/*.py
+!/build/installer/
+/build/installer/output/
+!/build/mac/
+/build/mac/work*/
+dist/
+*.zip
+ffmpeg.exe
+ffmpeg-*/
+venv/
+__pycache__/
+*.pyc
+
+# Personal settings and Windows folder files
+settings.json
+desktop.ini
+.venv/
+test_media/
+
+# Design review: only the contact sheets are kept in git
+design-review/scale_*/
+design-review/_*
+
+# Reports made on a developer's machine are not part of the repository
+reports/
+
+# Captions pack models (about 1.5 GB): downloaded separately, never in git
+models/
+
+# Never in git: signing keys and certificates, secrets, projects and recovery copies (encrypted, but personal)
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+*.redact
+*.rsrec
+
+# Sample media: the app's bundled samples and the test media are not part of the repository
+assets/samples/
+# Sample media for tests (kept out of git; only the manifest and the README are tracked)
+tests/samples/*
+!tests/samples/manifest.json
+!tests/samples/README.md
+
+# The local file that marks an export copy (written by the export tool)
+.export-public
+
+# The macOS ffmpeg binary at the top of the folder (anchored: a folder named ffmpeg elsewhere stays visible)
+/ffmpeg
+# Release files and archives (installers, the FFmpeg source archive, Mac disk images)
+*.dmg
+*.tar.xz
+*.tar.gz
+# Operating-system files
+.DS_Store
+Thumbs.db
+# Window position and panel memory, recovery copies made by the app, and drafts
+window.ini
+Recovery/
+drafts/
+# Tool caches
+.ruff_cache/
+.pytest_cache/

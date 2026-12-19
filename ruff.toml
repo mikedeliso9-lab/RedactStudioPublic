@@ -1,0 +1,14 @@
+# ruff (lint + format), the project style: 120 columns. Target 3.12 = the oldest Python the code must run on (macOS
+# builds); Windows builds and tests use Python 3.14.
+line-length = 120
+target-version = "py312"
+extend-exclude = ["build/RedactStudio", "dist", "prof", "p", "benchmarks/*.md"]
+
+[lint]
+# ruff defaults (pyflakes + the pycodestyle errors) plus import order and a few bug-catchers
+select = ["E4", "E7", "E9", "F", "W", "B0", "I"]
+# E741: the engine uses l / t / r / b for box edges (left, top...), on purpose
+ignore = ["E741"]
+
+[format]
+quote-style = "double"

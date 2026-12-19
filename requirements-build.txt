@@ -1,0 +1,9 @@
+# Build tools only (not needed to run the app). Install:  .venv\Scripts\python -m pip install -r requirements-build.txt
+# PyInstaller (the recommended build: RedactStudio.spec, build/release.py, build/mac/release_mac.sh). The build also
+# needs the app's own packages in the same .venv (requirements.txt), so install both files.
+pyinstaller==6.22.3
+# Nuitka is only for the Windows comparison build (build\nuitka_build.py makes an .exe): not installed on macOS.
+Nuitka==4.3.1; sys_platform == "win32"
+ordered-set==4.1.0; sys_platform == "win32"
+zstandard==0.25.0; sys_platform == "win32"
+pip-licenses==5.5.5

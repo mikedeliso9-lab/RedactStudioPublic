@@ -1,0 +1,12 @@
+Stickers: Noto Emoji pictures (2D/png/512), github.com/googlefonts/noto-emoji at 3f09871afd5de7289104b2feb6192f5c196af32a.
+The project's README: images under the Apache License 2.0; the repository's LICENSE file is the SIL OFL 1.1. Both texts are here.
+
+emoji_u1f31e.png	53416 bytes	sha256 18b1357baaa7677de4cdd799d4cbfd11d93cae93dcb1a5797a40d32b99b0fabf
+emoji_u1f33c.png	46545 bytes	sha256 90590bb212732fc554ad9eb0561ed7d163d66cf47984128a570c0cd6937d64a5
+emoji_u1f431.png	16454 bytes	sha256 51a931f7f61de2442f7c4bb79fa56636b6ead7d9a4bba8cae55bf0523ebc0e08
+emoji_u1f43b.png	14520 bytes	sha256 2a8ec28e77bc4f44a934ed3e959b6473452093f4eeea48cead80e5daf042c519
+emoji_u1f600.png	35182 bytes	sha256 5f385dbf45c857dfee6070cb41405c3e96c2dcaf2bfb465fa8a1adbf484ffa7c
+emoji_u1f60a.png	62038 bytes	sha256 346023c525dc422826019873d3a5c9b2c500f19f2c2a82b89ab8e8d7ac485ae2
+emoji_u1f60e.png	30990 bytes	sha256 542ca1bdbcb831a026a9139ef75dacb609867170d06a487e3ae9c7a4ec22b4c6
+emoji_u2764.png	12382 bytes	sha256 79c60b2176040ee485b9b28183eaee52df95d26659478e6bbc33839888009b92
+emoji_u2b50.png	10238 bytes	sha256 4bd86e289d7b490bbdbe94ab250e81ec5a49b6f3b15acb6d92b3a47a3439cb56
