@@ -7,7 +7,7 @@
 ; only if the user ticks "Also delete my saved photos and videos" (unticked by default).
 
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "2.0.0"
 #endif
 #ifndef Root
   #define Root "..\.."

@@ -1,7 +1,7 @@
 """The ONE place the version and the file details live. The app, About, the builds (PyInstaller and Nuitka), the
 installer and the release script all read it from here."""
 
-VERSION = "1.3.0"
+VERSION = "2.0.0"
 APP_NAME = "RedactStudio"
 COMPANY = "The RedactStudio authors"  # (studio/brand.py AUTHORS: the same words)
 COPYRIGHT = "© 2026 The RedactStudio authors"  # (studio/brand.py COPYRIGHT)

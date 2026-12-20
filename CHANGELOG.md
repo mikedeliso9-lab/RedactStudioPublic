@@ -2,6 +2,25 @@
 
 All notable changes to RedactStudio. The newest version is at the top.
 
+## 2.0.0
+
+- **A calmer RedactStudio.** A new look in light and dark, easier to read, with plain words everywhere. It is made
+  for anyone who shares photos and videos of their family and wants the faces covered first.
+- **Simple mode is the start.** One panel holds everything: the faces found, Cover with, Strength, Hold to peek and
+  Save. Tap a face to keep it visible; tap it again to cover it. "Cover everyone again" covers every face at once.
+  Videos are analyzed by themselves. Settings > Show advanced tools brings back the full editor.
+- **Stickers.** Cover a face with one of 9 emoji on a solid circle. It covers the face completely, turns with it and
+  follows it through a video.
+- **Strength: Light, Strong or Maximum** for Blur and Pixelate.
+- **Check before saving.** Save first shows each covered face up close, one at a time. Small or unclear faces say
+  "Look closely at this one", and "Missed one? Add a cover" is always there.
+- **Honest about what it does.** RedactStudio looks for faces and can miss one, so it shows you each face before
+  it saves. Location, camera details and dates are removed from every saved copy, and nothing is uploaded.
+- **Safer saving.** Trimmed videos keep exactly the right frames. Photos with extra pictures inside (Motion Photos,
+  Ultra HDR) are fully cleaned. Sound that starts after the picture stays in step. The check after saving is
+  stricter.
+- **Many fixes** for playback, projects, recovery copies and long videos.
+
 ## 1.3.0
 
 - **Projects.** File > Save project keeps your whole edit (face choices, areas, captions, styles, cuts and crop) in
