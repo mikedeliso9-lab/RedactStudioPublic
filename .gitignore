@@ -71,3 +71,6 @@ drafts/
 # Tool caches
 .ruff_cache/
 .pytest_cache/
+
+# Timings written by the benchmark scripts on a developer's machine
+benchmarks/results.md

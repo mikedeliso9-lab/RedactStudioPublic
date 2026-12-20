@@ -13,7 +13,7 @@ TAGLINE = "Cover faces before you share"
 ONE_LINE = "Blur or cover faces in your photos and videos before you post them. Everything stays on your computer."
 AUTHORS = "The RedactStudio authors"
 COPYRIGHT = "© 2026 The RedactStudio authors"
-# The licence of RedactStudio's own code (owner's choice, 2026-12-17): LICENSE, with the NVIDIA libraries permission
+# The licence of RedactStudio's own code (chosen 2026-12-17): LICENSE, with the NVIDIA libraries permission
 # in LICENSE-EXCEPTION.txt.
 LICENCE = "GNU General Public License, version 3 or later"
 # The project page, filled in once the repository is public. Shown as text only: the app never opens a network

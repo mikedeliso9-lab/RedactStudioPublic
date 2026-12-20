@@ -20,6 +20,7 @@ The covered region is exactly the drawn shape; past the picture's edge it is cut
 
 from __future__ import annotations
 
+import bisect
 import math
 from typing import cast
 
@@ -60,17 +61,34 @@ def active(area, frame):
     return frame is None or area.get("start", 0) <= frame <= area.get("end", FOREVER)
 
 
+_SORTED: dict[int, tuple[dict, int, list[int]]] = {}  # id(d) -> (d, its size, its frames sorted)
+
+
+def _frames_sorted(d) -> list[int]:
+    """The frames of a {frame: value} dict, sorted, kept while the dict lives and keeps its size (the dict itself is
+    held, so its id is never another dict's). A track is never changed in place: it is only replaced or grown
+    (a change that kept its size would read stale frames here)."""
+    hit = _SORTED.get(id(d))
+    if hit is not None and hit[0] is d and hit[1] == len(d):
+        return hit[2]
+    frames = sorted(int(k) for k in d)
+    if len(_SORTED) >= 32:
+        _SORTED.clear()
+    _SORTED[id(d)] = (d, len(d), frames)
+    return frames
+
+
 def _latest(d, frame):
     """The value of a {frame: value} dict at its latest frame not after `frame` (None if there is none)."""
     if frame in d or str(frame) in d:  # (a followed area has every frame: no search through all of them per frame)
         frame = int(frame)
         return frame, d.get(frame, d.get(str(frame)))
-    best = None
-    for k in d:
-        k = int(k)
-        if k <= frame and (best is None or k > best):
-            best = k
-    return (best, d.get(best, d.get(str(best)))) if best is not None else (None, None)
+    frames = _frames_sorted(d)  # (after a track's end: a binary search, never a pass over every frame per frame)
+    i = bisect.bisect_right(frames, frame) - 1
+    if i < 0:
+        return None, None
+    best = frames[i]
+    return best, d.get(best, d.get(str(best)))
 
 
 def geometry(area, frame=None):

@@ -120,6 +120,14 @@ def _limited(key: str, number: float) -> float:
     return min(hi, max(lo, number))
 
 
+def _choice(key: str, value: str, options: tuple[str, ...], fallback: str, notes: list[str]) -> str:
+    """The value if it is one of the choices; otherwise the fallback, and a note saying so."""
+    if value in options:
+        return value
+    notes.append(f"replaced: {key}")
+    return fallback
+
+
 def from_dict(data: dict) -> tuple[CaptionStyle, list[str]]:
     """A style from a style file: only known fields with sane values are taken (anything else is ignored and noted).
     Numbers are limited to RANGES (NaN and Infinity are ignored). Returns the style and notes for the user."""
@@ -133,8 +141,13 @@ def from_dict(data: dict) -> tuple[CaptionStyle, list[str]]:
         number = _number(value) if want in (float, int) else None
         if want is float and number is not None:
             values[key] = _limited(key, number)
+            if values[key] != number:
+                notes.append(f"limited: {key}")
         elif want is int and number is not None:
-            values[key] = int(_limited(key, number))
+            limited = _limited(key, number)
+            if limited != number:
+                notes.append(f"limited: {key}")
+            values[key] = int(limited)
         elif want is bool and isinstance(value, bool):
             values[key] = value
         elif want is str and isinstance(value, str) and len(value) <= 80:
@@ -155,17 +168,32 @@ def from_dict(data: dict) -> tuple[CaptionStyle, list[str]]:
     ):
         if not HEX.match(getattr(style, key)):
             setattr(style, key, getattr(default, key))
-    style.animation = style.animation if style.animation in ANIMATIONS else "none"
-    style.box = style.box if style.box in BOXES else "none"
-    style.case = style.case if style.case in CASES else "as_is"
-    style.align = style.align if style.align in ALIGNS else "center"
-    style.highlight = style.highlight if style.highlight in HIGHLIGHTS else default.highlight
-    style.position = style.position if style.position in ("bottom", "top", "custom") else "bottom"
-    style.valign = style.valign if style.valign in ("top", "middle", "bottom") else "middle"
-    style.fit = style.fit if style.fit in ("wrap", "scale") else "wrap"
+            notes.append(f"replaced: {key}")
+    style.animation = _choice("animation", style.animation, ANIMATIONS, "none", notes)
+    style.box = _choice("box", style.box, BOXES, "none", notes)
+    style.case = _choice("case", style.case, CASES, "as_is", notes)
+    style.align = _choice("align", style.align, ALIGNS, "center", notes)
+    style.highlight = _choice("highlight", style.highlight, HIGHLIGHTS, default.highlight, notes)
+    style.position = _choice("position", style.position, ("bottom", "top", "custom"), "bottom", notes)
+    style.valign = _choice("valign", style.valign, ("top", "middle", "bottom"), "middle", notes)
+    style.fit = _choice("fit", style.fit, ("wrap", "scale"), "wrap", notes)
+    # the box's limits; a rotation is wrapped into -180..180 by clamp, so only one outside that range is a change
     box = clamp(Box(style.x, style.y, style.max_width, style.box_h, style.rotation))
+    for key, before, after in (
+        ("x", style.x, box.x),
+        ("y", style.y, box.y),
+        ("max_width", style.max_width, box.w),
+        ("box_h", style.box_h, box.h),
+    ):
+        if before != after:
+            notes.append(f"limited: {key}")
+    if not -180.0 <= style.rotation <= 180.0:
+        notes.append("limited: rotation")
     style.x, style.y, style.max_width, style.box_h, style.rotation = box.x, box.y, box.w, box.h, box.rotation
-    style.text_scale = min(MAX_SCALE, max(MIN_SCALE, style.text_scale))
+    text_scale = min(MAX_SCALE, max(MIN_SCALE, style.text_scale))
+    if text_scale != style.text_scale:
+        notes.append("limited: text_scale")
+    style.text_scale = text_scale
     return style, notes
 
 
@@ -223,8 +251,13 @@ def apply_case(text: str, style: CaptionStyle) -> str:
 
 
 def _mix_hex(a: str, b: str, k: float) -> str:
-    ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
-    cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
+    """Mix two colours (#rrggbb or #rrggbbaa). If either has alpha, the result has alpha (a missing one is ff);
+    two 6-digit colours give a 6-digit colour, as before."""
+    ca = [int(a[i : i + 2], 16) for i in range(1, len(a), 2)]
+    cb = [int(b[i : i + 2], 16) for i in range(1, len(b), 2)]
+    if len(ca) == 4 or len(cb) == 4:
+        ca += [255] * (4 - len(ca))
+        cb += [255] * (4 - len(cb))
     return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(ca, cb, strict=True))
 
 

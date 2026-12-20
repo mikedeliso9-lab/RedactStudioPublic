@@ -1635,6 +1635,46 @@ def the_caption_fonts_are_listed_once_and_threads_can_ask_for_them_together():
     assert results == [True] * 8
 
 
+@test
+def style_files_say_what_was_limited_or_replaced_and_valid_styles_give_no_notes():
+    from dataclasses import asdict
+
+    _, notes = caption_style.from_dict({"size": 5, "color": "red", "animation": "spin"})
+    assert "limited: size" in notes and "replaced: color" in notes and "replaced: animation" in notes, notes
+    s, notes = caption_style.from_dict({"size": 5})
+    assert s.size == 0.12 and notes == ["limited: size"], notes
+    _, notes = caption_style.from_dict({"x": 3, "rotation": 370, "text_scale": 9})
+    assert set(notes) == {"limited: x", "limited: rotation", "limited: text_scale"}, notes
+    _, notes = caption_style.from_dict({"rotation": 180, "box": "wavy"})
+    assert notes == ["replaced: box"], notes  # 180 degrees is a valid turn: no note
+    _, notes = caption_style.from_dict(asdict(caption_style.CaptionStyle()))
+    assert notes == [], notes
+    for p in caption_style.PRESETS:
+        assert caption_style.from_dict(asdict(p))[1] == [], p.name
+
+
+@test
+def colours_with_alpha_mix_alpha_and_six_digit_colours_stay_six_digit():
+    mix = caption_style._mix_hex
+    assert mix("#ffffff80", "#000000", 0.5) == "#808080c0", mix("#ffffff80", "#000000", 0.5)
+    assert mix("#ffffff", "#00000080", 0.0) == "#ffffffff"  # a missing alpha counts as ff
+    assert mix("#ffffff", "#00000080", 1.0) == "#00000080"
+    assert mix("#ffffff", "#000000ff", 0.5) == "#808080ff"
+    assert mix("#ffffff", "#000000", 0.5) == "#808080"  # 6 digits stay 6 digits
+    # the presets' colours blend exactly as before (no alpha involved)
+    assert caption_style.blend(caption_style.PRESETS[2], caption_style.PRESETS[3], 0.5).color == "#fff0a6"
+
+
+@test
+def e_mail_addresses_with_several_dots_are_found_whole():
+    ws = words_of("Mail jan@mail.example.co.uk now")
+    mails = [f for f in sensitive.find_sensitive(ws, "nl") if f.reason == "an e-mail address"]
+    assert [f.text for f in mails] == ["jan@mail.example.co.uk"], mails
+    spoken = words_of("write to john at mail dot example dot com today")
+    mails = [f for f in sensitive.find_sensitive(spoken, "nl") if f.reason == "an e-mail address"]
+    assert len(mails) == 1 and (mails[0].first, mails[0].last) == (2, 8), [(f.first, f.last, f.text) for f in mails]
+
+
 if __name__ == "__main__":
     failed = 0
     only = sys.argv[1:]

@@ -88,6 +88,7 @@ class Projects(QObject):
         self._recovery_enabled = self.recovery_on()  # set by setRecovery (read under the lock by the autosave thread)
         self.key_refs: dict[bytes, int] = {}  # session key blob -> its live uses (recovery files, open unsaved files)
         self.file_blobs: dict[Path, bytes | None] = {}  # recovery file -> the key blob it uses (None: a password key)
+        self.inflight: dict[object, bytes] = {}  # autosaves being written -> the session key blob each one uses
         self.recovering = False  # a recovery file's media is being looked for ("Find the video")
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
@@ -530,6 +531,8 @@ class Projects(QObject):
         return blob
 
     def _autosave(self, d):
+        if self._shutting_down:  # never a new use of the key after shutdown
+            return
         key = self._key_for(d)
         if key is None:
             return
@@ -543,8 +546,16 @@ class Projects(QObject):
         # overwrites a newer one
         d.autosave_seq = getattr(d, "autosave_seq", 0) + 1
         seq = d.autosave_seq
+        blob = self._blob_of(key)
+        use = object()  # this write's own use of the key (see inflight)
         with self.lock:
             self._hold_doc(d, key)  # the open file uses the session key until it is saved or closed
+            # This write's own use of the key, until it ends: a save or a close in the meantime drops the file's
+            # hold, and the key must not be forgotten while this write can still make a file that needs it.
+            # shutdown() ends every such use at once (this thread may never finish: it is a daemon).
+            if blob is not None:
+                self._retain(blob)
+                self.inflight[use] = blob
             self.writing += 1
 
         def work():
@@ -582,6 +593,9 @@ class Projects(QObject):
             finally:
                 with self.lock:
                     self.writing -= 1
+                    held = self.inflight.pop(use, None)  # (gone if shutdown() already ended this use)
+                    if held is not None:
+                        self._release(held)  # (after _count_file: a written file holds its own use by now)
 
         background(work, name="autosave")
 
@@ -597,10 +611,13 @@ class Projects(QObject):
         """A normal exit: nothing is written from now on, and every recovery file of this run is deleted."""
         self.timer.stop()
         with self.lock:
-            self._shutting_down = True
+            self._shutting_down = True  # (an autosave checks it under this lock before writing: none writes now)
             for path in list(self.mine):
                 self._delete(path)
             self._drop_all_holds()
+            for held in list(self.inflight.values()):  # autosaves still finding a fingerprint never write now
+                self._release(held)
+            self.inflight.clear()
 
     # ---------- the session key: counted uses (a key is forgotten by the system only when nothing uses it) ----------
     @staticmethod

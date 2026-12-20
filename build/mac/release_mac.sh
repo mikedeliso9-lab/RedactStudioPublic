@@ -113,8 +113,9 @@ done
 cp "$FFMPEG_SOURCE" "$FFMPEG_LIBS_SOURCE" "$OUT/"
 "$FFMPEG" -hide_banner -buildconf > "$OUT/ffmpeg-build-settings.txt"
 
-# No SBOM here yet: tools/sbom.py is written for Windows (cyclonedx-py.exe, ffmpeg.exe, the Visual C++ runtime)
-# and would name the wrong parts on a Mac. Windows: build/release.py runs it.
+step "Software bill of materials (CycloneDX, tools/sbom.py --target mac; FFmpeg named from REDACTSTUDIO_FFMPEG_BUILD)"
+"$PY" tools/sbom.py --target mac "$OUT/RedactStudio-$VER-mac-arm64-sbom.cdx.json"
+
 step "Release notes and checksums"
 cat > "$OUT/RELEASE-NOTES-mac.txt" <<EOF
 RedactStudio $VER for macOS (Apple silicon, macOS 14 or later)
@@ -124,6 +125,7 @@ RedactStudio-$VER-mac-arm64-NoCaptions.dmg   without captions (much smaller)
 $(basename "$FFMPEG_SOURCE")   the source code of the bundled ffmpeg (GPL)
 $(basename "$FFMPEG_LIBS_SOURCE")   the source code of the libraries built into it
 ffmpeg-build-settings.txt   how it was built
+RedactStudio-$VER-mac-arm64-sbom.cdx.json   the software bill of materials (CycloneDX)
 
 Open the .dmg and drag RedactStudio to Applications. This build is not signed with a developer ID or
 notarized: the first time, macOS stops it. On macOS 14, Control-click RedactStudio in Applications and choose Open;

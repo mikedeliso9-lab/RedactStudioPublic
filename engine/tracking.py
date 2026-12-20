@@ -164,12 +164,7 @@ def merge_faces(faces):
 
 
 def _face_overlap(a, b):
-    w = min(a.x + a.w, b.x + b.w) - max(a.x, b.x)
-    h = min(a.y + a.h, b.y + b.h) - max(a.y, b.y)
-    if w <= 0 or h <= 0:
-        return 0.0
-    inter = w * h
-    return inter / (a.w * a.h + b.w * b.h - inter)
+    return _box_overlap(a, b)  # (one overlap for every pair of boxes with x, y, w, h; defined below)
 
 
 def find_in(bgr, detectors, scales, min_score):
@@ -386,8 +381,8 @@ class Tracker:
             reach = (MAX_JUMP if t.sightings > 1 else MAX_JUMP_NEW) * size
             needed = START_MIN_SCORE if t.sightings > 1 else self.follow_score
             for i, d in enumerate(detections):
-                if d.score < needed:
-                    continue
+                if d.score < needed or size <= 0 or t.w <= 0 or d.w <= 0:
+                    continue  # (a box of no size can never be paired: no division by zero, no log(0))
                 ratio = d.w / t.w
                 if ratio < MIN_SIZE_RATIO or ratio > 1 / MIN_SIZE_RATIO:
                     continue
@@ -406,7 +401,7 @@ class Tracker:
             used.add(i)
             matched.add(id(t))
             d = detections[i]
-            frames = t.missed + since
+            frames = max(1, t.missed + since)  # (since=0: two updates on one frame)
             seen_vx = ((d.x + d.w / 2) - (t.seen_x + t.w / 2)) / frames
             seen_vy = ((d.y + d.h / 2) - (t.seen_y + t.h / 2)) / frames
             if t.sightings == 1:

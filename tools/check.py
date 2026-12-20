@@ -59,6 +59,7 @@ PYTEST_FILES = [
     "tests/test_build_preflight.py",
     "tests/test_no_pyav.py",
     "tests/test_qml_errors.py",
+    "tests/test_sbom.py",
 ]
 
 

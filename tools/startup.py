@@ -4,8 +4,10 @@ was launched: the splash shown, the main window shown, and ready (window + face 
 Run:  python tools/startup.py <app.exe or main.py> [times]
 """
 
+import atexit
 import json
 import os
+import shutil
 import statistics
 import subprocess
 import sys
@@ -15,7 +17,9 @@ from pathlib import Path
 
 target = Path(sys.argv[1])
 times = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+# This run's folder (timings, app data): removed when the script ends
 work = Path(tempfile.mkdtemp(prefix="rs_startup_"))
+atexit.register(shutil.rmtree, work, ignore_errors=True)
 rows = []
 for n in range(times):
     out = work / f"t{n}.json"

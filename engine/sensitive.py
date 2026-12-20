@@ -25,7 +25,11 @@ ENTITY_REASONS = {
 NUMBER_WORDS = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
 PATTERNS = [
     # (reason, pattern on the transcript text); spoken numbers come as digits from Whisper most of the time
-    ("an e-mail address", r"[\w.+-]+\s*(?:@|\bat\b)\s*[\w-]+\s*(?:\.|\bdot\b)\s*[a-z]{2,}"),
+    # the domain may have any number of parts (mail.example.co.uk); the last part is the top-level domain
+    (
+        "an e-mail address",
+        r"[\w.+-]+\s*(?:@|\bat\b)\s*[\w-]+(?:\s*(?:\.|\bdot\b)\s*[\w-]+)*\s*(?:\.|\bdot\b)\s*[a-z]{2,}",
+    ),
     ("a web address", r"\b(?:https?://|www\.)\S+|\b[\w-]+\s*(?:\.|\bdot\b)\s*(?:com|org|net|nl|co|uk|de|io)\b"),
     ("a social media handle", r"(?<!\w)@[A-Za-z0-9_]{2,}"),
     ("a phone number", r"(?:\+?\d[\d\s().-]{6,}\d)|(?:\b" + NUMBER_WORDS + r"(?:[\s-]+" + NUMBER_WORDS + r"){6,})"),

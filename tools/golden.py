@@ -7,6 +7,7 @@ Run:  python tools/golden.py write <file.json>     then, after the change:  pyth
 
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import threading
@@ -38,9 +39,16 @@ def rnd(v):
     return round(float(v), 6)
 
 
-def results():
-    out = {}
-    work = Path(tempfile.mkdtemp(prefix="rs_golden_"))
+def results() -> dict[str, Any]:
+    work = Path(tempfile.mkdtemp(prefix="rs_golden_"))  # this run's scratch folder: removed at the end, pass or fail
+    try:
+        return compute(work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def compute(work: Path) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     photo = media.photo()
     for name, scales in (("normal", (1.0, 0.5)), ("thorough", (1.0, 0.5, 1.5))):
         s = core.Settings(score=0.2, follow_score=0.2, scales=scales)

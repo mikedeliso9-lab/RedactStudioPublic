@@ -214,7 +214,7 @@ class Captions(QObject):
     def backend(self):
         """Settings > Captions: the NVIDIA graphics card when it is there and allowed (on by default). On the processor
         one thread per physical core: as fast as one per logical processor, with the same words, and the machine
-        stays usable (benchmarks/results.md, 2026-11-06)."""
+        stays usable (measured with benchmarks/captions_bench.py, 2026-11-06)."""
         backend = transcribe.choose(prefer_gpu=self.studio.prefs.get("captions_gpu") is not False)
         if backend.device == "cpu":
             from .platform import current
@@ -1075,7 +1075,9 @@ class Captions(QObject):
                 s.name += " (2)"
             self.mine.append(s)
         self._save_mine()
-        return tr("{count} styles added.", count=len(styles)) + (" " + tr("Some fields were ignored.") if notes else "")
+        return tr("{count} styles added.", count=len(styles)) + (
+            " " + tr("Some values were changed or left out.") if notes else ""
+        )
 
     # ---------- the export ----------
     def job(self, d):

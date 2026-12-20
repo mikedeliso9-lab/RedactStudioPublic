@@ -1198,6 +1198,57 @@ def the_session_key_is_forgotten_only_when_no_file_and_no_open_work_uses_it():
 
 
 @test
+def an_autosave_in_flight_keeps_the_session_key_when_the_file_is_saved_meanwhile():
+    """An autosave still working out the fingerprint when the file's hold on the session key is dropped (a project
+    save finishing) must keep the key until it ends: its recovery copy would otherwise need a forgotten key."""
+    import threading
+
+    from studio import projects as proj
+
+    a = app()
+    ws, p = a.workspace, a.projects
+    close_all(a)
+    normal_exit(p)
+    forgotten: list[bytes] = []
+    real_forget, real_fp = proj.os_layer.forget_key, p._fingerprint
+    proj.os_layer.forget_key = forgotten.append
+    gate = threading.Event()
+    p._fingerprint = lambda d: (gate.wait(10), real_fp(d))[1]
+    try:
+        d = open_photo_file(a, "key-race.png")
+        ws.setStyle("blur" if ws.doc.s["style"] != "blur" else "solid")
+        p.autosave_now()
+        assert wait(lambda: p.writing == 1)
+        blob = p.os_key.head[3:]
+        p._drop_doc_hold(d)  # (what a project save does when it finishes)
+        assert forgotten == [], "the key was forgotten while an autosave still writes with it"
+        gate.set()
+        assert wait(lambda: p.writing == 0 and len(recovery_files()) == 1)
+        assert forgotten == [] and p.key_refs.get(blob) == 1, p.key_refs  # (the recovery file's own use)
+        close_all(a)
+        assert forgotten == [blob], forgotten
+        # A normal exit while an autosave is still finding the fingerprint forgets the key at once (the thread may
+        # never finish: it is a daemon), and that autosave writes nothing
+        forgotten.clear()
+        gate.clear()
+        open_photo_file(a, "key-race-exit.png")
+        ws.setStyle("blur" if ws.doc.s["style"] != "blur" else "solid")
+        p.autosave_now()
+        assert wait(lambda: p.writing == 1)
+        blob = p.os_key.head[3:]
+        p.shutdown()
+        assert forgotten == [blob], forgotten
+        gate.set()
+        assert wait(lambda: p.writing == 0)
+        assert forgotten == [blob] and not recovery_files(), (forgotten, recovery_files())
+    finally:
+        gate.set()
+        p._fingerprint = real_fp
+        proj.os_layer.forget_key = real_forget
+        p._shutting_down = False  # (the other tests go on with this app)
+
+
+@test
 def escape_on_the_recovery_question_deletes_nothing_only_discard_does():
     """Esc or a click outside "Recover your work" is not an answer: the copies stay for the next start."""
     from PySide6.QtCore import QCoreApplication, QMetaObject, QObject

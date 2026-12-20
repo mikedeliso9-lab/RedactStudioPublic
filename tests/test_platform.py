@@ -5,6 +5,7 @@ Run:  .venv\\Scripts\\python tests/test_platform.py
 """
 
 import os
+import shutil
 import sys
 import traceback
 from pathlib import Path
@@ -274,23 +275,26 @@ def files_opened_from_finder_are_one_batch_like_hand_overs():
     from studio.instance import Burst
 
     qt: Any = qt_app()
-    d = Path(tempfile.mkdtemp())
-    files = [d / "a.jpg", d / "b.mp4", d / "c.png"]
-    for f in files:
-        f.write_bytes(b"x")
-    burst, got = Burst(300, 900), []
-    burst.ready.connect(lambda fs: got.append(list(fs)))
-    qt.filesOpened.connect(burst.add)
+    d = Path(tempfile.mkdtemp())  # (this test's own folder: removed at the end, pass or fail)
     try:
-        for f in files + [d / "gone.jpg"]:  # Finder sends one event per file; a file that is not there is left out
-            QCoreApplication.sendEvent(qt, QFileOpenEvent(str(f)))
-        start = time.time()
-        while time.time() - start < 1.0:
-            QCoreApplication.processEvents()
-            time.sleep(0.01)
+        files = [d / "a.jpg", d / "b.mp4", d / "c.png"]
+        for f in files:
+            f.write_bytes(b"x")
+        burst, got = Burst(300, 900), []
+        burst.ready.connect(lambda fs: got.append(list(fs)))
+        qt.filesOpened.connect(burst.add)
+        try:
+            for f in files + [d / "gone.jpg"]:  # Finder sends one event per file; a file that is not there is left out
+                QCoreApplication.sendEvent(qt, QFileOpenEvent(str(f)))
+            start = time.time()
+            while time.time() - start < 1.0:
+                QCoreApplication.processEvents()
+                time.sleep(0.01)
+        finally:
+            qt.filesOpened.disconnect(burst.add)
+        assert got == [[str(f.resolve()) for f in files]], got
     finally:
-        qt.filesOpened.disconnect(burst.add)
-    assert got == [[str(f.resolve()) for f in files]], got
+        shutil.rmtree(d, ignore_errors=True)
 
 
 @test

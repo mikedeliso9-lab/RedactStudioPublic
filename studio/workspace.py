@@ -410,6 +410,11 @@ class Workspace(QObject):
         self.lane_timer.setSingleShot(True)
         self.lane_timer.setInterval(60)
         self.lane_timer.timeout.connect(self._update_lanes)
+        self.crop_path_timer = QTimer(self)  # (a reframed crop's full path, once a drag pauses: see setCrop)
+        self.crop_path_timer.setSingleShot(True)
+        self.crop_path_timer.setInterval(120)
+        self.crop_path_timer.timeout.connect(self._crop_path_now)
+        self._reverse_gen = 0  # (only the newest J chain keeps stepping)
 
     # ---------- set-up ----------
     def attach(self, window):
@@ -916,6 +921,7 @@ class Workspace(QObject):
         QTimer.singleShot(0, lambda: self._request_frame(nxt) if self._preview is not None else None)
 
     def _show_doc(self, doc):
+        self._settle_crop()  # (the file being left keeps its exact reframe path)
         self._stop_player()
         self.previewStop()
         self.endReveal()
@@ -959,6 +965,7 @@ class Workspace(QObject):
     def closeCurrent(self):
         if self.doc is None:
             return
+        self._settle_crop()
         self._stop_player()
         self.previewStop()
         self.endReveal()
@@ -1144,6 +1151,7 @@ class Workspace(QObject):
     # ---------- settings and History ----------
     def _snapshot(self, doc):
         """The edit part of the project model (engine/project.py): what History keeps and restores."""
+        self._settle_crop(doc)  # (History, autosave and projects never keep a reframe path made during a drag)
         return {
             "s": dict(doc.s),
             "choices": doc.choices(),
@@ -1186,6 +1194,7 @@ class Workspace(QObject):
         d = self.doc
         if d is None or not 0 <= pos < len(d.history):
             return
+        self.crop_path_timer.stop()  # (the restored crop keeps its stored path)
         d.pos = pos
         snap = d.history[pos][1]
         thorough_before = d.s.get("thorough")
@@ -1340,13 +1349,10 @@ class Workspace(QObject):
         self.settingsChanged.emit()
         if name in ("thorough", "speed", "follow"):
             self.docChanged.emit()  # the analysis may now be out of date
-            if name in ("thorough", "speed"):
-                self.commit(name)
-        if name == "hardened":
-            self.commit(name)
-            return
-        if name == "thorough" and not d.video:
-            self._detect_again(d)
+        if name in ("thorough", "speed", "hardened"):
+            self.commit(name)  # (it renders: no second render here)
+            if name == "thorough" and not d.video:
+                self._detect_again(d)
             return
         self.render()
 
@@ -1376,7 +1382,8 @@ class Workspace(QObject):
             label = name
         last = d.history[d.pos][1]["s"] if d.history else None
         if last is not None and last.get(name) == d.s.get(name):
-            return  # nothing really changed
+            self.render()  # nothing really changed (the picture still shows the value as it is)
+            return
         self._push(label)
         self._remember_defaults()
         if name in ("score", "follow"):
@@ -1416,7 +1423,7 @@ class Workspace(QObject):
 
     @staticmethod
     def _photo_checked(face, s, override):
-        if override and any(core.iou(face, b) > 0.3 for b in override["on"]):
+        if override and any(core.iou(face, b) > 0.3 for b in override.get("on", [])):
             return True
         if face[4] >= s.score:
             return not (override and any(core.iou(face, b) > 0.3 for b in override["off"]))
@@ -1759,7 +1766,7 @@ class Workspace(QObject):
         assert d is not None  # (callers have an open file)
         override = d.override
         was = self._photo_checked(face, s, override)
-        override["on"] = [b for b in override["on"] if core.iou(face, b) <= 0.3]
+        override["on"] = [b for b in override.get("on", []) if core.iou(face, b) <= 0.3]
         override["off"] = [b for b in override["off"] if core.iou(face, b) <= 0.3]
         automatic = face[4] >= s.score
         box = [float(v) for v in face[:4]]
@@ -2718,17 +2725,42 @@ class Workspace(QObject):
                 keys[str(int(d.index))] = [float(changes.get("x", c["x"])), float(changes.get("y", c["y"]))]
             c["keys"] = keys
             c["rotation"] = 0.0  # (a reframed box is never turned)
-            self._make_path(d, c)
+            # The full path is a pass over every frame: while dragging, only this frame's point moves at once (a
+            # new list: History holds the old one), and the whole path follows when the drag pauses or ends.
+            path = list(c.get("path") or [])
+            if ("x" in changes or "y" in changes) and 0 <= int(d.index) < len(path):
+                path[int(d.index)] = [round(float(c["x"]), 5), round(float(c["y"]), 5)]
+            c["path"] = path
             d.crop = c
+            self.crop_path_timer.start()
         else:
             d.crop = crops.contain(c, w, h)
         self.cropChanged.emit()
+
+    def _crop_path_now(self):
+        """A reframed crop's whole path, made again from its corrections (after a drag pauses, and before a step)."""
+        self.crop_path_timer.stop()
+        d = self.doc
+        if d is None or not d.video or not crops.is_set(d.crop) or not d.crop.get("auto"):
+            return
+        if self._analysis_current() is None:
+            return  # (no analysis to aim with: keep the path, never an empty one)
+        c = dict(d.crop)
+        self._make_path(d, c)
+        d.crop = c
+        self.cropChanged.emit()
+
+    def _settle_crop(self, d=None):
+        """Before anything keeps or leaves the file on screen: a pending reframe path is made now."""
+        if self.crop_path_timer.isActive() and (d is None or d is self.doc):
+            self._crop_path_now()
 
     @Slot(str)
     def commitCrop(self, what):
         d = self.doc
         if d is None:
             return
+        self._settle_crop()  # (the step keeps the exact path, never the quick one)
         if not crops.is_set(d.crop):
             d.crop = None
         self._push(tr("Crop: {what}", what=what))
@@ -2742,6 +2774,7 @@ class Workspace(QObject):
         d = self.doc
         if d is None or not d.loaded:
             return
+        self.crop_path_timer.stop()
         d.crop = copy.deepcopy(d.history[d.pos][1].get("crop")) if d.history and 0 <= d.pos < len(d.history) else None
         self.cropChanged.emit()
         self._refresh_live()
@@ -3128,24 +3161,28 @@ class Workspace(QObject):
             return
         if direction < 0:
             # Backwards: step back through frames (each one exact and hidden)
+            rate = min(max(-self._rate, 0) * 2 or 1, 4)  # (read before _stop_player, which sets the rate to 0)
             self._stop_player()
-            rate = min(max(-self._rate, 0) * 2 or 1, 4)
             setp(self, "rate", -rate, self.videoChanged)
-            self._reverse_tick()
+            self._reverse_gen += 1  # (pressing J again: the chain already running stops at its next tick)
+            self._reverse_tick(self._reverse_gen)
             return
         rate = min(self._rate * 2, 4) if self._playing and self._rate > 0 else 1.0
         self._stop_player()
         self._play(rate)
 
-    def _reverse_tick(self):
+    def _reverse_tick(self, gen):
         d = self.doc
-        if d is None or self._rate >= 0 or self._playing:
+        if d is None or gen != self._reverse_gen or self._rate >= 0 or self._playing:
             return
-        if d.index <= 0:
+        segs = self._segs(d)
+        if d.index <= segs[0][0]:
             setp(self, "rate", 0.0, self.videoChanged)
             return
-        self._request_frame(d.index - max(1, int(-self._rate)))
-        QTimer.singleShot(int(1000 / (d.fps or 30)), self._reverse_tick)
+        target = d.index - max(1, int(-self._rate))
+        back = next((min(target, b - 1) for a, b in reversed(segs) if a <= target), segs[0][0])  # (cuts skipped)
+        self._request_frame(back)
+        QTimer.singleShot(int(1000 / (d.fps or 30)), lambda: self._reverse_tick(gen))
 
     def _play(self, rate):
         d = self.doc
@@ -3466,6 +3503,7 @@ class Workspace(QObject):
 
     # ---------- export ----------
     def _job_for(self, d):
+        self._settle_crop(d)  # (an export never takes a reframe path made during a drag)
         s = to_core(d.s, self.studio.prefs)
         analysis = (
             d.analysis

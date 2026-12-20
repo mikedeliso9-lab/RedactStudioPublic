@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -590,6 +591,13 @@ MP4_NAMES = {
 MP4_EPOCH = 2082844800  # seconds from 1904-01-01 (QuickTime's start) to 1970-01-01
 MP4_DEPTH = 16  # boxes nested deeper than this are not walked (a damaged or crafted file can't recurse for ever)
 XMP_UUID = bytes.fromhex("BE7ACFCB97A942E89C71999491E3AFAC")  # the uuid box that holds XMP in MP4 / MOV
+# Other uuid boxes are a maker's own data (camera settings, serial numbers, 360-degree video): listed by the inspector
+UUID_NAMES = {
+    bytes.fromhex("50524F4621D24FCEBB88695CFAC9C740"): "Sony camera profile (PROF)",
+    bytes.fromhex("55534D5421D24FCEBB88695CFAC9C740"): "Sony camera data (USMT)",
+    bytes.fromhex("85C0B687820F11E08111F4CE462B6A48"): "Canon camera data",
+    bytes.fromhex("FFCC8263F8554A938814587A02521FDD"): "360-degree video data",
+}
 
 
 def _item(group, name, value, where):
@@ -842,8 +850,14 @@ def _mp4_items(path):
                     date(int.from_bytes(body[8:12], "big"), "modification date", name, where)
             elif kind == b"uuid" and size - header >= 16:
                 f.seek(pos + header)
-                if f.read(16) == XMP_UUID:  # XMP (Adobe's place for it in MP4 / MOV): read like a photo's
+                uid = f.read(16)
+                if uid == XMP_UUID:  # XMP (Adobe's place for it in MP4 / MOV): read like a photo's
                     items.extend(_xmp_items(f.read(min(size - header - 16, 4 << 20)), where))
+                else:  # a maker's own box: named when known, with the readable text it holds
+                    body = f.read(min(size - header - 16, 400))
+                    text = re.sub(rb"[^\x20-\x7e]+", b" ", body).strip()
+                    name = UUID_NAMES.get(uid, "a maker's own data box (uuid " + uid.hex() + ")")
+                    items.append(_item("MP4 box", name, _short(text) or f"{size - header - 16} bytes", where))
             elif kind == b"meta":
                 f.seek(pos + header)
                 skip = 4 if f.read(4) == b"\x00\x00\x00\x00" else 0  # sometimes version + flags come first

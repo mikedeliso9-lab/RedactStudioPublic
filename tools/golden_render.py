@@ -10,6 +10,7 @@ Run:  python tools/golden_render.py write <file.json>   then, after the change: 
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -24,11 +25,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("REDACTSTUDIO_SOUND", "null")  # tools play videos silently (studio/playback.py)
 os.environ.pop("REDACTSTUDIO_DEV", None)
 os.environ["REDACTSTUDIO_ANIMATIONS"] = "0"
-os.environ["REDACTSTUDIO_DATA"] = tempfile.mkdtemp(prefix="rs_golden_render_")
+DATA_DIR = tempfile.mkdtemp(prefix="rs_golden_render_")  # this run's app data: removed at the end (see __main__)
+os.environ["REDACTSTUDIO_DATA"] = DATA_DIR
 
 import cv2  # noqa: E402
 import make_test_media as media  # noqa: E402
 import numpy as np  # noqa: E402
+from hard_exit import hard_exit  # noqa: E402
 
 import core  # noqa: E402
 from engine import areas, caption_style  # noqa: E402
@@ -95,13 +98,20 @@ def shown(a, before):
     return as_array(image)
 
 
-def results():
+def results() -> dict[str, Any]:
+    work = Path(tempfile.mkdtemp(prefix="rs_golden_media_"))  # this run's media: removed at the end, pass or fail
+    try:
+        return compute(work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def compute(work: Path) -> dict[str, Any]:
     from studio import paths
     from studio.app import App
     from studio.captions_ctl import CapDoc
 
-    out = {}
-    work = Path(tempfile.mkdtemp(prefix="rs_golden_media_"))
+    out: dict[str, Any] = {}
     # One render back end for the whole run: the processor. Settings > Graphics card "auto" would measure the
     # card in the background at start and switch to it mid-run (its pictures differ by 1 level): set before the app.
     paths.save_prefs({"gpu": "off"})
@@ -280,6 +290,8 @@ def main():
 
 
 if __name__ == "__main__":
-    code = main()
-    sys.stdout.flush()
-    os._exit(code)
+    try:
+        code = main()
+    finally:
+        shutil.rmtree(DATA_DIR, ignore_errors=True)  # (the hard exit below skips atexit, so this runs first)
+    hard_exit(code)

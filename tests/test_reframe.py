@@ -189,14 +189,74 @@ def reframe_in_the_app_with_a_correction_and_undo():
     x20 = w.crop["x"]
     w.seek(160, False)
     assert wait(lambda: w.frameIndex == 160 and w.crop["x"] > x20 + 0.2, 10), "the box did not follow the face"
-    # A drag at this frame: a correction from here
+    # A drag at this frame: a correction from here. While dragging only this frame's point moves at once (the full
+    # path waits for a pause); the History step always keeps the exact path.
     w.setCrop({"x": w.crop["x"] - 0.05})
+    assert w.crop_path_timer.isActive()
     w.commitCrop("move")
+    assert not w.crop_path_timer.isActive()
+    d = w.doc
+    exact = reframe.make_path(w._analysis_current(), d.crop, d.width, d.height, d.total, d.crop.get("keys"))
+    assert d.crop["path"] == exact and d.history[d.pos][1]["crop"]["path"] == exact
     assert w.crop["corrections"] == 1
+    # A save, autosave or export in the middle of a drag takes the exact path too; cancelling the drag restores it
+    stored = d.history[d.pos][1]["crop"]["path"]
+    w.setCrop({"x": w.crop["x"] + 0.02})
+    assert w.crop_path_timer.isActive()
+    snap = w._snapshot(d)
+    assert not w.crop_path_timer.isActive()
+    assert snap["crop"]["path"] == reframe.make_path(
+        w._analysis_current(), d.crop, d.width, d.height, d.total, d.crop.get("keys")
+    )
+    w.cancelCrop()
+    assert d.crop["path"] == stored and w.crop["corrections"] == 1
     w.undo()
     assert w.crop["corrections"] == 0 and w.crop["auto"] is True
     w.setReframe(False)
     assert w.crop["auto"] is False and w.crop["set"] is True
+
+
+@test
+def backwards_play_skips_cut_frames_and_presses_again_run_one_chain():
+    """J steps back through the kept frames only; pressing J again speeds up the one chain (never a second one)."""
+    from engine.common import find_ffmpeg
+
+    if find_ffmpeg() is None:
+        print("   SKIP: needs ffmpeg")
+        return
+
+    path, _ = walking()
+    x = app()
+    w = x.workspace
+    if w.doc is None or not w.doc.video:
+        w.openFiles([str(path)])
+        assert wait(lambda: w.loaded and not w.busy, 60)
+    d = w.doc
+    assert d is not None
+    old_trim = d.trim
+    d.trim = {"keep": [[0, 40], [100, 180]]}
+    asked: list[int] = []
+
+    def request(i):
+        asked.append(i)
+        d.index = i
+
+    wait(lambda: False, 2)  # (frames still on their way from earlier seeks land first)
+    w._request_frame = request  # (records each step; no decoding)
+    try:
+        d.index = 110
+        w.shuttle(-1)
+        w.shuttle(-1)  # 2x: steps of 2, still one chain
+        wait(lambda: w.rate == 0.0, 10)
+    finally:
+        del w._request_frame
+        d.trim = old_trim
+    assert asked and asked[-1] == 0, asked
+    assert not any(40 <= i < 100 for i in asked), asked
+    steps = [a - b for a, b in zip(asked, asked[1:], strict=False)]
+    assert all(s > 0 for s in steps), asked  # (two chains would step back and forth: 108, 109, 106, 107...)
+    assert 39 in asked or 38 in asked, asked  # (the jump over the cut lands just before it)
+    assert asked[:2] == [109, 107], asked  # (J again at once: 2x, steps of 2)
 
 
 # ---------- guards: zero sizes, a box wider than the picture, bad style numbers (no change for valid input) ----------

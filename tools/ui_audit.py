@@ -32,6 +32,7 @@ Run:  .venv\\Scripts\\python tools/ui_audit.py             fast mode (check.py):
 
 from __future__ import annotations
 
+import atexit
 import html
 import io
 import json
@@ -1178,6 +1179,8 @@ def run_config(cfg, i, base, media_dir, states, outline):
         said = r.stdout[-3000:] + r.stderr[-3000:]
     except subprocess.TimeoutExpired:  # (a worker that never ended: its saved results still count, the run goes on)
         said = "the worker did not end within 2 hours"
+    finally:
+        shutil.rmtree(data, ignore_errors=True)  # this configuration's own app data folder (the worker has ended)
     results = out / "results.json"
     if not results.exists():
         return cfg, i, None, said
@@ -1329,6 +1332,9 @@ def main():
             c["windows"] = [w for w in c["windows"] if any(x in label_of(c, w) for x in wanted)]
         cfgs = [c for c in cfgs if c["windows"]]
     base = Path(tempfile.mkdtemp(prefix="rs_ui_audit_"))
+    # This run's folder (media, every configuration's pictures): removed when the script ends. The report and the
+    # "fixed" pictures are COPIED out of it before that, so nothing the user keeps is inside.
+    atexit.register(shutil.rmtree, base, ignore_errors=True)
     media_dir = base / "media"
     outline = {}
     if baseline:

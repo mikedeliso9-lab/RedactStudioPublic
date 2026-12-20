@@ -1832,6 +1832,67 @@ def every_return_key_handler_also_handles_the_keypad_enter():
     assert not problems, problems
 
 
+@test
+def every_value_qml_reads_is_a_plain_python_value():
+    """NumPy numbers reach QML as nothing: every property of the objects QML reads, on a photo and on an
+    analyzed video with a face selected, holds only plain Python values (bool, int, float, str, list, dict, None)."""
+    import numpy as np
+    from PySide6.QtCore import Property, QCoreApplication
+
+    from engine.common import find_ffmpeg
+
+    a = app()
+    w = a.workspace
+    sys.path.insert(0, str(ROOT / "tools"))
+    import make_test_media
+
+    def numpy_in(value, where, out):
+        if isinstance(value, (np.generic, np.ndarray)):
+            out.append(f"{where}: {type(value).__name__}")
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                numpy_in(v, f"{where}[{k!r}]", out)
+        elif isinstance(value, (list, tuple)):
+            for i, v in enumerate(value):
+                numpy_in(v, f"{where}[{i}]", out)
+
+    def check(label):
+        found: list[str] = []
+        read = 0
+        for obj in (a.studio, w, a.queue, a.captions, a.projects):
+            for name, attr in vars(type(obj)).items():
+                if isinstance(attr, Property):
+                    numpy_in(getattr(obj, name), f"{type(obj).__name__}.{name}", found)
+                    read += 1
+        assert read > 100, read  # (the check really reads the properties)
+        assert not found, f"{label}: " + ", ".join(found[:12])
+
+    def settle(cond, sec):
+        end = time.time() + sec
+        while time.time() < end and not cond():
+            QCoreApplication.processEvents()
+            time.sleep(0.02)
+
+    folder = Path(tempfile.mkdtemp())
+    photo = folder / "faces.jpg"
+    assert core.imwrite(photo, make_test_media.photo())  # three drawn faces
+    w.openFiles([str(photo)])
+    settle(lambda: w.loaded and not w.busy and bool(w.history), 30)
+    check("photo")
+    if find_ffmpeg() is None:
+        print("   SKIP (video part): needs ffmpeg")
+        return
+    video = folder / "walk.mp4"
+    make_test_media.make_video(video, 960, 540, 30, 3)
+    w.openFiles([str(video)])
+    settle(lambda: w.loaded and not w.busy and bool(w.history), 30)
+    w.analyze()
+    settle(lambda: w.analyzed and not w.busy, 120)
+    w.seek(45, False)
+    settle(lambda: bool([o for o in w.overlay if o.get("kind") == "track"]), 10)
+    check("video")
+
+
 if __name__ == "__main__":
     failed = 0
     only = sys.argv[1:]  # optional: run only tests whose names contain one of these words

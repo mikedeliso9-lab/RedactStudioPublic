@@ -387,7 +387,9 @@ def main():
             scenario
         ](work)
     sys.stdout.flush()
-    os._exit(0)
+    from hard_exit import hard_exit  # (the same end as the tests: os._exit can crash in Qt / OpenCV shutdown)
+
+    hard_exit(0)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@
   {
     "kind": "covered",
     "path": "CaptionsLane",
-    "reason": "Two captions that touch share their boundary: the later caption's start handle (24 x 24) sits over the earlier caption's end handle there. The earlier caption's end is changed by moving or splitting it. Proper shared-edge trimming is a new feature: a question in RUN_LOG.md."
+    "reason": "Two captions that touch share their boundary: the later caption's start handle (24 x 24) sits over the earlier caption's end handle there. The earlier caption's end is changed by moving or splitting it. Proper shared-edge trimming would be a new feature."
   },
   {
     "kind": "text-cut-off",

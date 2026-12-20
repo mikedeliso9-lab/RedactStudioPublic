@@ -15,6 +15,7 @@ Run:  .venv\\Scripts\\python tools/click_audit.py <media folder> <report.md> [st
 The media folder needs faces.jpg, walk.mp4 and speech.mp4 (speech: for captions; without it TRANSCRIPT is skipped).
 """
 
+import atexit
 import copy
 import io
 import json
@@ -33,7 +34,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("REDACTSTUDIO_SOUND", "null")  # tools play videos silently (studio/playback.py)
 os.environ["REDACTSTUDIO_DEV"] = "1"  # no capture protection, no "What's new"
 os.environ["REDACTSTUDIO_ANIMATIONS"] = "0"  # every change is immediate: before / after are comparable
-os.environ["REDACTSTUDIO_DATA"] = tempfile.mkdtemp(prefix="rs_clicks_")
+TEMP_FOLDERS: list[str] = [tempfile.mkdtemp(prefix="rs_clicks_")]  # this run's own folders (see remove_temp_folders)
+os.environ["REDACTSTUDIO_DATA"] = TEMP_FOLDERS[0]
 
 from PySide6.QtCore import QCoreApplication, QEvent, QMetaObject, QObject, QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QKeyEvent  # noqa: E402
@@ -45,6 +47,17 @@ from studio.platform import current as os_layer  # noqa: E402
 
 MEDIA = Path(sys.argv[1])
 UNANALYZED = Path(tempfile.mkdtemp(prefix="rs_clicks_unanalyzed_"))  # a copy of walk.mp4 for the ANALYZE screen
+TEMP_FOLDERS.append(str(UNANALYZED))
+
+
+def remove_temp_folders() -> None:
+    """Removes the folders this run made (its app data and its copy of the video). main() calls it before the hard
+    exit too, because atexit does not run on a hard exit."""
+    for folder in TEMP_FOLDERS:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+atexit.register(remove_temp_folders)
 REPORT = Path(sys.argv[2])
 ONLY = sys.argv[3:]
 PER_GROUP = 2  # identical controls (same kind, same label): click this many
@@ -95,6 +108,8 @@ qt_dialogs_only(a.window)
 PICKERS = {
     "Open photo",
     "Open video",
+    "Pick photos",  # the Home cards (Simple and Full)
+    "Pick a video",
     "Drop files here",
     "Open files",
     "Add files",
@@ -772,11 +787,13 @@ def main():
         "|---|---|---|---|",
     ]
     lines += [f"| {s} | {c} | {r} | {w} |".replace("\n", " ") for s, c, r, w in rows]
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + lines[4])
     print("report:", REPORT)
     from hard_exit import hard_exit  # (os._exit still ran Qt / OpenCV DLL shutdown code: exit 139)
 
+    remove_temp_folders()  # (the hard exit skips atexit)
     hard_exit(0)
 
 

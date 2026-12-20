@@ -75,8 +75,8 @@ def faces_to_blur(candidates: np.ndarray, s: Settings, override: dict | None = N
     it off. Faces the user switched on are blurred even if the score is too low.
     Manual boxes are ones the user drew by hand where no face was found.
     """
-    off = override["off"] if override else []
-    on = override["on"] if override else []
+    off = override.get("off", []) if override else []
+    on = override.get("on", []) if override else []
     manual = override.get("manual", []) if override else []
     boxes = []
     for f in candidates:

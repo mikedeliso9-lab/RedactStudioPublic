@@ -480,6 +480,20 @@ def test_the_mp4_inspector_reads_past_a_broken_date_and_finds_xmp_and_both_heade
     assert not any("could not walk" in i["name"] for i in items), names
 
 
+def test_the_mp4_inspector_lists_a_makers_own_uuid_boxes(tmp_path):
+    """uuid boxes that are not XMP hold a maker's own data (camera settings, serial numbers): listed, named when known,
+    with the readable text inside."""
+    from engine import metadata
+
+    sony = _box(b"uuid", bytes.fromhex("55534D5421D24FCEBB88695CFAC9C740") + b"\x00\x01serial 1234567\x00\x00")
+    other = _box(b"uuid", bytes(range(16)) + b"\x00\x00\x00\x00")
+    path = tmp_path / "t.mp4"
+    path.write_bytes(_box(b"ftyp", b"isom\x00\x00\x02\x00") + _box(b"moov", sony) + other)
+    items = [i for i in metadata._mp4_items(path) if i["group"] == "MP4 box"]
+    assert any(i["name"] == "Sony camera data (USMT)" and "serial 1234567" in i["value"] for i in items), items
+    assert any(i["name"].startswith("a maker's own data box (uuid 000102") and i["value"] == "4 bytes" for i in items)
+
+
 def test_a_tag_value_over_several_lines_does_not_hide_the_tags_after_it(monkeypatch):
     from engine import metadata
 
